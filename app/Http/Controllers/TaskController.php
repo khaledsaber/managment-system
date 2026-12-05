@@ -15,7 +15,7 @@ class TaskController extends Controller
      */
     public function index():View
     {
-        $tasks = Task::with('users')->latest()->get();
+        $tasks = Task::with(['users', 'createdBy'])->latest()->get();
         return view('tasks.index', compact('tasks'));
     }
 
@@ -40,12 +40,11 @@ class TaskController extends Controller
             
         ]);
         
-        $task  = $request->user()->createdTasks()->create([
+        $task = $request->user()->createdTasks()->create(
             collect($validated)->except('user_ids')->toArray()
-        ]); 
+        );
         $task->users()->sync($validated['user_ids'] ?? []);
-      
-        
+
         return redirect()->route('tasks.index')->with('success', 'Task created successfully.');
     }
 
