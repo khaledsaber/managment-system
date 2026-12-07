@@ -42,4 +42,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Task::class, 'created_by');
     }
+    public function createdBoards(): HasMany
+    {
+        return $this->hasMany(Board::class, 'created_by');
+    }
 }
