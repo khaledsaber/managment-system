@@ -15,4 +15,7 @@ Route::middleware('auth:sanctum')->group(function () {
    // viewing — any authenticated user
     Route::apiResource('boards', BoardController::class)->only(['show', 'index']);
 
+     Route::apiResource('boards', BoardController::class)
+        ->only(['store', 'update', 'destroy'])
+        ->middleware('admin');
 });

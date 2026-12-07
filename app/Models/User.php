@@ -46,4 +46,11 @@ class User extends Authenticatable
     {
         return $this->hasMany(Board::class, 'created_by');
     }
-}
+
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    }
