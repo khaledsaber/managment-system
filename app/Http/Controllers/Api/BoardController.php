@@ -18,9 +18,11 @@ class BoardController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'position' => ['integer','min:0'],
+            
         ]);
-        $board = $request->user()->createdBoards()->create($validated);
+        $board = $request->user()->createdBoards()->create([...$validated, 
+            'position' => (Board::max('position') ?? 0) + 1
+        ]);
 
         return response()->json([
             'message' => 'Board created successfully',
@@ -37,10 +39,10 @@ class BoardController extends Controller
     public function update(Request $request, Board $board)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'position' => ['integer','min:0'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'position' => ['sometimes', 'integer', 'min:0'],
         ]);
-        
+
         $board->update($validated);
         
         return response()->json([
@@ -55,6 +57,20 @@ class BoardController extends Controller
         
         return response()->json([
             'message' => 'Board deleted successfully'
+        ]);
+    }
+
+    public function destroyMultiple(Request $request):JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array','min:1'],
+            'ids.*' => ['integer','exists:boards,id'],
+        ]);
+        
+        $deleted = Board::whereIn('id', $validated['ids'])->delete();
+        
+        return response()->json([
+            'message' => "{$deleted} boards deleted successfully"
         ]);
     }
 }

@@ -18,4 +18,6 @@ Route::middleware('auth:sanctum')->group(function () {
      Route::apiResource('boards', BoardController::class)
         ->only(['store', 'update', 'destroy'])
         ->middleware('admin');
+    
+    Route::post('boards/bulk-delete', [BoardController::class, 'destroyMultiple'])->middleware('admin');    
 });
